@@ -22,6 +22,16 @@ Tab:
 
 Jika connector Google Sheets tidak tersedia di sesi ini, beri tahu pengguna dan jangan menulis data ke tempat lain.
 
+## Sumber SOP
+
+Aturan di repo ini mengikuti *SOP Mekanisme Fast Response Posko Pusat Nataru 2026/2027* **Rev 6** (diterima 22-12-2026). Rev 6 menambah personel siaga Asdep Manajemen Strategis (Deputi Sumber Daya dan Kelembagaan) yang sudah dimasukkan ke tab `PIC Siaga` (170 personel). Slide 21–23 Rev 6 (template dan contoh pelaporan WA dalam bentuk gambar) tidak dipakai; format laporan tetap seperti di README.
+
+Jika pengguna mengirim revisi SOP baru: bandingkan teks tiap slide dengan versi sebelumnya, perbarui tab yang terdampak (umumnya `PIC Siaga` dan `Referensi`), lalu perbarui bagian ini.
+
+## Sinkronisasi repo
+
+Setiap perubahan aturan, alur, skrip, atau keputusan pengguna yang memengaruhi cara kerja agen harus ditulis juga ke repo ini (CLAUDE.md/README/scripts), lalu di-commit dan di-push, agar sesi di HP dan di laptop memakai aturan yang sama. Data kejadian, nama, dan nomor telepon personel tidak boleh masuk repo.
+
 ## Alur kerja
 
 1. Baca laporan yang ditempel pengguna.
