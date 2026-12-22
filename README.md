@@ -13,6 +13,10 @@ Repo ini tidak berisi data kejadian atau data personel. Semua data ada di Google
 
 Aturan lengkapnya ada di [CLAUDE.md](CLAUDE.md).
 
+## Laporan harian pukul 19.00 WIB
+
+Setiap pukul 19.00 WIB dibuat rekap kejadian 24 jam terakhir dalam Google Docs dan Google Slides, dari data di Google Sheet. Skripnya ada di folder `scripts/` (tanpa data). Dari HP cukup minta: "buatkan laporan harian hari ini". Rincian langkahnya ada di CLAUDE.md.
+
 ## Format laporan
 
 ```

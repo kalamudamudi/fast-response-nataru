@@ -73,3 +73,15 @@ ID berurutan: `FR-001`, `FR-002`, dst. (format sudah disetujui pengguna). Tulis 
 - Jangan mengarang data. Isian yang ditentukan sendiri selalu disebut ke pengguna.
 - Data uji/dummy harus ditandai di Z dan dihapus setelah dipakai, atas persetujuan pengguna.
 - Menghapus atau menimpa data kejadian yang sudah ada hanya dengan persetujuan pengguna.
+
+## Laporan rekap harian pukul 19.00 WIB (Google Docs + Slides)
+
+Setiap hari pukul 19.00 WIB dibuat satu Google Docs dan satu Google Slides berisi rekap kejadian, disimpan di folder Drive **Laporan Harian Fast Response Nataru 2026-2027** (ID `1OrSSjaZRp2CDMn32zSjlVZYRUiTYsi8X`). Di laptop pengguna sudah ada scheduled task `laporan-harian-fast-response-nataru` yang menjalankannya otomatis. Jika pengguna meminta laporan harian secara manual (mis. dari HP), ikuti langkah yang sama.
+
+Periode laporan: pukul 19.00 WIB hari sebelumnya s.d. pukul 19.00 WIB tanggal laporan (laporan baru dihitung dari kolom B Log Kejadian, laporan lanjutan dari kolom B Update Kejadian).
+
+1. Baca `'Log Kejadian'!A1:AB500` dan `'Update Kejadian'!A1:J1000` dengan get_values, simpan hasilnya apa adanya sebagai `log.json` dan `update.json` (di folder kerja sementara, bukan di repo).
+2. `py -I scripts/laporan_harian.py log.json update.json OUT --tanggal yyyy-mm-dd --slide-awal p` (tambah `--contoh` bila ada baris yang kolom Z-nya diawali "DATA DUMMY"). Hasil: `OUT/laporan.html`, `OUT/slides.json`, `OUT/ringkasan.json` (judul file, angka, kalimat ringkasan).
+3. Docs: unggah `laporan.html` lewat Drive create_file (text/html → Google Docs) ke folder di atas dengan judul `judul_doc`. Lalu read_doc, `py -I scripts/rapikan_doc.py HASIL_READ_DOC.json > req.json`, dan kirim dengan update_doc (keepWithNext judul + lebar kolom tabel).
+4. Slides: buat presentasi kosong lewat Drive create_file ke folder yang sama dengan judul `judul_slides`, baca revisionId, lalu kirim `slides.json` dengan update_presentation (writeControl.requiredRevisionId). Isi: judul, ringkasan angka, daftar kejadian aktif, dan satu slide per kejadian Merah aktif (maks. 3).
+5. Ekspor keduanya ke PDF dan periksa tampilannya; perbaiki di file yang sama. Jangan membagikan file atau mengirim pesan tanpa izin pengguna.
