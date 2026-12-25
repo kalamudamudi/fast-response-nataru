@@ -66,6 +66,11 @@ def cut(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def jadwal(r):
+    j = r[C["upd_next"]].strip()
+    return f"pukul {j} WIB" if j else "belum ditentukan"
+
+
 def is_dummy(r):
     return "DATA DUMMY" in r[C["catatan"]].upper()
 
@@ -184,7 +189,7 @@ def buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, contoh):
                ["Penanggung jawab", f'{e(r[C["kedeputian"]])}; PIC {e(r[C["pic"]])} ({e(r[C["hp"]])})'],
                ["Status terkini", f'{e(r[C["status"]])}; validasi: {e(r[C["validasi"]])}; eskalasi ke pimpinan: {e(r[C["eskalasi"]])}'],
                ["Kebutuhan dukungan/arahan", e(r[C["kebutuhan"]])],
-               ["Update terakhir / berikutnya", f'{e(r[C["upd_last"]])} / pukul {e(r[C["upd_next"]])} WIB']]
+               ["Update terakhir / berikutnya", f'{e(r[C["upd_last"]])} / {jadwal(r)}']]
         P.append(tabel(["Uraian", "Keterangan"], det, [28, 72]))
 
     P.append('<h2 style="font-family:Arial">Daftar kejadian yang masih aktif</h2>')
@@ -370,7 +375,7 @@ def buat_slides(k, aktif, merah_aktif, contoh, slide_awal):
         ttl = f"{r[C['id']]}: {cut(r[C['jenis']], 65)}"
         d.text(sid, f"{sid}_title", 0.5, 0.3, 9, 0.95, ttl, 24, True, INK)
         meta = (f"{cut(r[C['lokasi']], 60)}  |  {r[C['hari']]}, {r[C['tgl']]} pukul {r[C['pukul']]} WIB  |  {r[C['status']]}  |  "
-                f"update berikutnya {r[C['upd_next']]} WIB" + ("  |  Data dummy" if is_dummy(r) else ""))
+                f"update berikutnya {jadwal(r)}" + ("  |  Data dummy" if is_dummy(r) else ""))
         d.text(sid, f"{sid}_meta", 0.5, 1.2, 9, 0.45, meta, 12, False, WARNA["Merah"])
         d.text(sid, f"{sid}_h1", 0.5, 1.65, 4.35, 0.35, "Kronologi dan dampak", 14, True, NAVY)
         d.text(sid, f"{sid}_b1", 0.5, 2.0, 4.35, 1.85, cut(r[C["kronologi"]], 470), 12, False, INK)
