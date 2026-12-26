@@ -27,6 +27,7 @@ Jika connector Google Sheets tidak tersedia di sesi ini, beri tahu pengguna dan 
 Atas permintaan pengguna, ada Google Sheet kedua berisi kejadian pariwisata se-Indonesia yang dicari sendiri dari berita daring: "Dashboard Kejadian Pariwisata dari Berita - Nataru 2026/2027" (ID `1SiDuCXfZS4sE0_m2mUzOnx2B4pioJjIGadGbqlOAjXU`). Laporan WhatsApp tetap dicatat ke sheet Posko di atas, bukan ke sheet ini.
 
 - Tab `Kejadian`: satu baris per kejadian, ID `MB-xxx`, wajib ada tautan sumber. Jika kejadian juga ada di Log Posko, isi ID `FR-xxx` di kolom S.
+- Kejadian di tempat wisata yang dikelola pribadi/swasta (mis. taman rekreasi, waterpark, atau hotel swasta) tidak dimasukkan ke tab `Kejadian` (keputusan pengguna 26-12-2026). Simpan di tab `Dikecualikan (Swasta)` beserta dasar penilaiannya di kolom U. Periksa pengelolanya lewat pencarian. Destinasi umum tetap dihitung walaupun ada operator wahana atau parkir swasta di dalamnya (tafsiran agen, belum dikonfirmasi pengguna). Aturan ini tidak berlaku untuk sheet Posko.
 - Tab `Perlu Konfirmasi`: kejadian yang ragu masuk ruang lingkup, menunggu keputusan pengguna. Tab `Dashboard`: rumus, jangan ditulisi.
 - Kategori dan tingkat mengikuti SOP yang sama. Periksa tahun kejadian, karena hasil pencarian sering mencampur berita Nataru 2025/2026.
 
