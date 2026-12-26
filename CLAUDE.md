@@ -22,6 +22,14 @@ Tab:
 
 Jika connector Google Sheets tidak tersedia di sesi ini, beri tahu pengguna dan jangan menulis data ke tempat lain.
 
+## Dashboard kejadian dari berita (terpisah)
+
+Atas permintaan pengguna, ada Google Sheet kedua berisi kejadian pariwisata se-Indonesia yang dicari sendiri dari berita daring: "Dashboard Kejadian Pariwisata dari Berita - Nataru 2026/2027" (ID `1SiDuCXfZS4sE0_m2mUzOnx2B4pioJjIGadGbqlOAjXU`). Laporan WhatsApp tetap dicatat ke sheet Posko di atas, bukan ke sheet ini.
+
+- Tab `Kejadian`: satu baris per kejadian, ID `MB-xxx`, wajib ada tautan sumber. Jika kejadian juga ada di Log Posko, isi ID `FR-xxx` di kolom S.
+- Tab `Perlu Konfirmasi`: kejadian yang ragu masuk ruang lingkup, menunggu keputusan pengguna. Tab `Dashboard`: rumus, jangan ditulisi.
+- Kategori dan tingkat mengikuti SOP yang sama. Periksa tahun kejadian, karena hasil pencarian sering mencampur berita Nataru 2025/2026.
+
 ## Sumber SOP
 
 Aturan di repo ini mengikuti *SOP Mekanisme Fast Response Posko Pusat Nataru 2026/2027* **Rev 6** (diterima 22-12-2026). Rev 6 menambah personel siaga Asdep Manajemen Strategis (Deputi Sumber Daya dan Kelembagaan) yang sudah dimasukkan ke tab `PIC Siaga` (170 personel). Slide 21–23 Rev 6 (template dan contoh pelaporan WA dalam bentuk gambar) tidak dipakai; format laporan tetap seperti di README.
