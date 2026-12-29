@@ -111,5 +111,5 @@ Catatan tambahan (29-12-2026):
 - Laporan yang dibuat setelah harinya lewat memakai `--disusun yyyy-mm-dd` (tanggal pembuatan). Skrip hanya menghitung kejadian yang diterima sampai akhir periode, memakai status saat itu, dan memberi catatan "laporan susulan".
 - Di sesi cloud (tidak ada `py`), pakai `python3 -I`, lalu `python3 -I scripts/buat_berkas.py OUT` untuk membuat `laporan.docx` dan `paparan.pptx`. Unggah keduanya dengan Drive create_file (rujukan berkas `sha256:`, otomatis menjadi Google Docs/Slides). Langkah 3 dan 4 di atas tidak perlu dijalankan.
 - Folder Drive di atas tidak ditemukan saat dicek 29-12-2026; laporan 24 s.d. 28 Desember ada di My Drive utama. Jika folder tetap tidak ditemukan, simpan di My Drive utama dan beri tahu pengguna.
-- Paparan juga memuat tabel kejadian baru 24 jam terakhir, dan semua kejadian aktif (7 baris per slide).
+- Paparan juga memuat tabel kejadian baru dan perkembangan (update) 24 jam terakhir, serta semua kejadian aktif (7 baris per slide).
 - Jika pengguna meminta laporan dikirim ke percakapan, kirim PDF hasil ekspor Drive.

@@ -111,6 +111,7 @@ def hitung(log, upd, akhir):
     awal = akhir - timedelta(hours=24)
     baru = [r for r in log if (d := parse_dt(r[C["diterima"]])) and awal < d <= akhir]
     upd_p = [u for u in upd if (d := parse_dt(u[1])) and awal < d <= akhir]
+    upd_p.sort(key=lambda u: (u[0], parse_dt(u[1])))
     aktif = [r for r in log if r[C["status"]] != "Selesai"]
     aktif.sort(key=lambda r: (TINGKAT.index(r[C["tingkat"]]) if r[C["tingkat"]] in TINGKAT else 3, r[C["id"]]))
     merah_aktif = [r for r in aktif if r[C["tingkat"]] == "Merah"]
@@ -355,7 +356,7 @@ class Deck:
                                                      "fields": "tableCellBackgroundFill.solidFill.color"}})
 
 
-def buat_slides(k, baru, aktif, merah_aktif, contoh, slide_awal, disusun=None):
+def buat_slides(k, baru, upd_p, aktif, merah_aktif, contoh, slide_awal, disusun=None):
     d = Deck()
     z = k["akhir"]
     # 1. Judul
@@ -402,6 +403,15 @@ def buat_slides(k, baru, aktif, merah_aktif, contoh, slide_awal, disusun=None):
         d.table("s2b", "s2b_table", 0.5, 1.3, [0.8, 0.85, 3.1, 2.9, 1.35], rows, 11, tint_col=1)
         if len(urut) > 7:
             d.text("s2b", "s2b_more", 0.5, 5.15, 9, 0.35, f"Dan {len(urut) - 7} kejadian lain; daftar lengkap ada di laporan Docs.", 11, False, MUTED)
+
+    # Perkembangan yang diterima dalam periode ini, 3 baris per slide
+    for h, mulai in enumerate(range(0, len(upd_p), 3)):
+        sid = f"s2u{chr(97 + h)}"
+        d.slide(sid)
+        hal = f" ({h + 1}/{(len(upd_p) + 2) // 3})" if len(upd_p) > 3 else ""
+        d.text(sid, f"{sid}_title", 0.5, 0.35, 9, 0.7, f"Perkembangan dalam 24 jam terakhir{hal}", 26, True, INK)
+        rows = [["ID", "Status", "Perkembangan"]] + [[u[0], u[3], cut(u[4], 480)] for u in upd_p[mulai:mulai + 3]]
+        d.table(sid, f"{sid}_table", 0.5, 1.15, [0.8, 1.2, 7.0], rows, 11)
 
     # 4. Tabel kejadian aktif, 7 baris per slide
     for h, mulai in enumerate(range(0, len(aktif), 7)):
@@ -457,7 +467,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "laporan.html"), "w", encoding="utf-8").write(
         buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, a.contoh, disusun))
-    json.dump(buat_slides(k, baru, aktif, merah_aktif, a.contoh, a.slide_awal, disusun),
+    json.dump(buat_slides(k, baru, upd_p, aktif, merah_aktif, a.contoh, a.slide_awal, disusun),
               open(os.path.join(a.out, "slides.json"), "w", encoding="utf-8"), ensure_ascii=False)
     judul = f"{'CONTOH ' if a.contoh else ''}Laporan Harian Fast Response Nataru - {akhir:%Y-%m-%d} 19.00 WIB"
     ring = {"judul_doc": judul, "judul_slides": judul.replace("Laporan Harian", "Paparan Harian"),
