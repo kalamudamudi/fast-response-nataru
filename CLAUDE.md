@@ -105,3 +105,11 @@ Periode laporan: pukul 19.00 WIB hari sebelumnya s.d. pukul 19.00 WIB tanggal la
 3. Docs: unggah `laporan.html` lewat Drive create_file (text/html → Google Docs) ke folder di atas dengan judul `judul_doc`. Lalu read_doc, `py -I scripts/rapikan_doc.py HASIL_READ_DOC.json > req.json`, dan kirim dengan update_doc (keepWithNext judul + lebar kolom tabel).
 4. Slides: buat presentasi kosong lewat Drive create_file ke folder yang sama dengan judul `judul_slides`, baca revisionId, lalu kirim `slides.json` dengan update_presentation (writeControl.requiredRevisionId). Isi: judul, ringkasan angka, daftar kejadian aktif, dan satu slide per kejadian Merah aktif (maks. 3).
 5. Ekspor keduanya ke PDF dan periksa tampilannya; perbaiki di file yang sama. Jangan membagikan file atau mengirim pesan tanpa izin pengguna.
+
+Catatan tambahan (29-12-2026):
+
+- Laporan yang dibuat setelah harinya lewat memakai `--disusun yyyy-mm-dd` (tanggal pembuatan). Skrip hanya menghitung kejadian yang diterima sampai akhir periode, memakai status saat itu, dan memberi catatan "laporan susulan".
+- Di sesi cloud (tidak ada `py`), pakai `python3 -I`, lalu `python3 -I scripts/buat_berkas.py OUT` untuk membuat `laporan.docx` dan `paparan.pptx`. Unggah keduanya dengan Drive create_file (rujukan berkas `sha256:`, otomatis menjadi Google Docs/Slides). Langkah 3 dan 4 di atas tidak perlu dijalankan.
+- Folder Drive di atas tidak ditemukan saat dicek 29-12-2026; laporan 24 s.d. 28 Desember ada di My Drive utama. Jika folder tetap tidak ditemukan, simpan di My Drive utama dan beri tahu pengguna.
+- Paparan juga memuat tabel kejadian baru 24 jam terakhir, dan semua kejadian aktif (7 baris per slide).
+- Jika pengguna meminta laporan dikirim ke percakapan, kirim PDF hasil ekspor Drive.

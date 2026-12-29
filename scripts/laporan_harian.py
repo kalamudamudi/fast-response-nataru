@@ -66,6 +66,42 @@ def cut(s, n):
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def jadwal(r):
+    j = r[C["upd_next"]].strip()
+    return f"pukul {j} WIB" if j else "belum ditentukan"
+
+
+def hp(r):
+    n = r[C["hp"]].strip()
+    return f" ({n})" if n else ""
+
+
+def per_waktu(log, upd, akhir):
+    """Keadaan log pada waktu `akhir`, agar laporan susulan tidak memakai status atau kejadian yang lebih baru.
+
+    Kejadian yang baru diterima setelah `akhir` dibuang. Status dan tingkat diambil dari update terakhir
+    sebelum `akhir`; jika semua update datang sesudahnya, status dianggap masih "Dalam penanganan".
+    """
+    hasil = []
+    for r in log:
+        d = parse_dt(r[C["diterima"]])
+        if d and d > akhir:
+            continue
+        r = list(r)
+        ups = sorted((t, i, u) for i, u in enumerate(upd) if u[0] == r[C["id"]] and (t := parse_dt(u[1])))
+        lama = [u for t, _, u in ups if t <= akhir]
+        if len(lama) < len(ups):
+            if lama:
+                r[C["tingkat"]], r[C["status"]] = lama[-1][2] or r[C["tingkat"]], lama[-1][3] or r[C["status"]]
+                r[C["upd_next"]] = lama[-1][6]
+            else:
+                r[C["status"]] = "Dalam penanganan"
+            r[C["upd_last"]] = lama[-1][1] if lama else r[C["diterima"]]
+            r[C["jml_upd"]] = str(len(lama))
+        hasil.append(r)
+    return hasil
+
+
 def is_dummy(r):
     return "DATA DUMMY" in r[C["catatan"]].upper()
 
@@ -78,7 +114,7 @@ def hitung(log, upd, akhir):
     aktif = [r for r in log if r[C["status"]] != "Selesai"]
     aktif.sort(key=lambda r: (TINGKAT.index(r[C["tingkat"]]) if r[C["tingkat"]] in TINGKAT else 3, r[C["id"]]))
     merah_aktif = [r for r in aktif if r[C["tingkat"]] == "Merah"]
-    selesai_p = [u for u in upd_p if u[3] == "Selesai"]
+    selesai_p = {u[0] for u in upd_p if u[3] == "Selesai"} | {r[C["id"]] for r in baru if r[C["status"]] == "Selesai"}
     k = dict(
         awal=awal, akhir=akhir,
         baru=len(baru), baru_t={t: sum(r[C["tingkat"]] == t for r in baru) for t in TINGKAT},
@@ -145,15 +181,17 @@ def tabel(header, rows, widths=None, size=11):
     return f'<table style="border-collapse:collapse;width:100%">{cols}<tr>{th}</tr>{body}</table><p style="font-size:6pt">&nbsp;</p>'
 
 
-def buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, contoh):
+def buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, contoh, disusun=None):
     a, z = k["awal"], k["akhir"]
     per = f"{tgl_id(a)} pukul 19.00 WIB s.d. {tgl_id(z)} pukul 19.00 WIB"
     P = []
     st = 'style="font-family:Arial;font-size:11pt;text-align:justify"'
     P.append('<p style="font-family:Arial;text-align:center"><b>KEMENTERIAN PARIWISATA<br>POSKO PUSAT FAST RESPONSE NATAL DAN TAHUN BARU 2026/2027</b></p>')
     P.append(f'<h1 style="font-family:Arial;text-align:center">Laporan Rekap Harian Kejadian{" (Contoh)" if contoh else ""}</h1>')
-    P.append(f'<p {st}>Hari/tanggal laporan: {tgl_id(z)}, pukul 19.00 WIB<br>Periode: {per}<br>'
+    P.append(f'<p style="font-family:Arial;font-size:11pt">Hari/tanggal laporan: {tgl_id(z)}, pukul 19.00 WIB<br>Periode: {per}<br>'
              f'Sumber data: <a href="{SHEET_URL}">Dashboard Monitoring Fast Response Destinasi Pariwisata</a></p>')
+    if disusun:
+        P.append(f'<p {st}><b>Catatan: laporan susulan, disusun pada {tgl_id(disusun)}.</b> Angka dan status mengikuti keadaan pada akhir periode, tetapi uraian kejadian dapat memuat informasi yang baru diketahui sesudahnya.</p>')
     if k["dummy"]:
         P.append(f'<p {st}><b>Catatan: laporan ini memuat data dummy untuk uji coba, bukan kejadian sungguhan.</b></p>')
 
@@ -181,10 +219,10 @@ def buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, contoh):
                ["Kronologi dan dampak", e(r[C["kronologi"]])],
                ["Langkah penanganan", e(r[C["penanganan"]])],
                ["Koordinasi dengan", e(r[C["koordinasi"]])],
-               ["Penanggung jawab", f'{e(r[C["kedeputian"]])}; PIC {e(r[C["pic"]])} ({e(r[C["hp"]])})'],
+               ["Penanggung jawab", f'{e(r[C["kedeputian"]])}; PIC {e(r[C["pic"]])}{html.escape(hp(r))}'],
                ["Status terkini", f'{e(r[C["status"]])}; validasi: {e(r[C["validasi"]])}; eskalasi ke pimpinan: {e(r[C["eskalasi"]])}'],
                ["Kebutuhan dukungan/arahan", e(r[C["kebutuhan"]])],
-               ["Update terakhir / berikutnya", f'{e(r[C["upd_last"]])} / pukul {e(r[C["upd_next"]])} WIB']]
+               ["Update terakhir / berikutnya", f'{e(r[C["upd_last"]])} / {jadwal(r)}']]
         P.append(tabel(["Uraian", "Keterangan"], det, [28, 72]))
 
     P.append('<h2 style="font-family:Arial">Daftar kejadian yang masih aktif</h2>')
@@ -317,7 +355,7 @@ class Deck:
                                                      "fields": "tableCellBackgroundFill.solidFill.color"}})
 
 
-def buat_slides(k, aktif, merah_aktif, contoh, slide_awal):
+def buat_slides(k, baru, aktif, merah_aktif, contoh, slide_awal, disusun=None):
     d = Deck()
     z = k["akhir"]
     # 1. Judul
@@ -326,7 +364,9 @@ def buat_slides(k, aktif, merah_aktif, contoh, slide_awal):
     sub = f"{tgl_id(z)}, pukul 19.00 WIB"
     if contoh:
         sub += "  (contoh, berisi data dummy)"
-    d.text("s1", "s1_sub", 0.6, 2.95, 8.8, 0.5, sub, 18, False, "#DCE3EE")
+    if disusun:
+        sub += f"\nLaporan susulan, disusun {tgl_id(disusun)}"
+    d.text("s1", "s1_sub", 0.6, 2.95, 8.8, 0.8, sub, 18, False, "#DCE3EE")
     d.text("s1", "s1_org", 0.6, 4.6, 8.8, 0.45, "Posko Pusat Fast Response, Kementerian Pariwisata", 14, False, "#DCE3EE")
 
     # 2. Ringkasan angka
@@ -351,33 +391,45 @@ def buat_slides(k, aktif, merah_aktif, contoh, slide_awal):
         poin.append(f"Kejadian Merah aktif: {', '.join(r[C['id']] for r in merah_aktif)}, wajib diperbarui minimal setiap 1 jam")
     d.text("s2", "s2_poin", 0.5, 3.45, 9, 1.65, "\n".join(poin), 16, False, INK, bullets=True)
 
-    # 3. Tabel kejadian aktif
-    if aktif:
-        d.slide("s3")
-        d.text("s3", "s3_title", 0.5, 0.35, 9, 0.9, f"{k['aktif']} kejadian masih aktif, Merah di urutan teratas", 26, True, INK)
-        rows = [["ID", "Tingkat", "Lokasi", "Jenis kejadian", "PIC", "Status", "Update"]]
-        for r in aktif[:7]:
-            rows.append([r[C["id"]], r[C["tingkat"]], cut(r[C["lokasi"]], 55), cut(r[C["jenis"]], 90), cut(r[C["pic"]], 25),
-                         r[C["status"]], r[C["upd_next"]]])
-        d.table("s3", "s3_table", 0.5, 1.5, [0.8, 0.85, 2.15, 2.05, 1.25, 1.15, 0.75], rows, 11, tint_col=1)
-        if len(aktif) > 7:
-            d.text("s3", "s3_more", 0.5, 5.0, 9, 0.35, f"Dan {len(aktif) - 7} kejadian lain; daftar lengkap ada di laporan Docs dan dashboard.", 11, False, MUTED)
+    # 3. Tabel kejadian baru dalam periode ini (termasuk yang sudah selesai)
+    if baru:
+        d.slide("s2b")
+        d.text("s2b", "s2b_title", 0.5, 0.35, 9, 0.9, f"{len(baru)} kejadian baru dilaporkan dalam 24 jam terakhir", 26, True, INK)
+        urut = sorted(baru, key=lambda r: (TINGKAT.index(r[C["tingkat"]]) if r[C["tingkat"]] in TINGKAT else 3, r[C["id"]]))
+        rows = [["ID", "Tingkat", "Lokasi", "Jenis kejadian", "Status"]]
+        for r in urut[:7]:
+            rows.append([r[C["id"]], r[C["tingkat"]], cut(r[C["lokasi"]], 60), cut(r[C["jenis"]], 60), r[C["status"]]])
+        d.table("s2b", "s2b_table", 0.5, 1.3, [0.8, 0.85, 3.1, 2.9, 1.35], rows, 11, tint_col=1)
+        if len(urut) > 7:
+            d.text("s2b", "s2b_more", 0.5, 5.15, 9, 0.35, f"Dan {len(urut) - 7} kejadian lain; daftar lengkap ada di laporan Docs.", 11, False, MUTED)
 
-    # 4. Rincian kejadian Merah (maks. 3)
+    # 4. Tabel kejadian aktif, 7 baris per slide
+    for h, mulai in enumerate(range(0, len(aktif), 7)):
+        sid = f"s3{chr(97 + h)}"
+        d.slide(sid)
+        hal = f" ({h + 1}/{(len(aktif) + 6) // 7})" if len(aktif) > 7 else ""
+        d.text(sid, f"{sid}_title", 0.5, 0.35, 9, 0.7, f"{k['aktif']} kejadian masih aktif{hal}", 26, True, INK)
+        rows = [["ID", "Tingkat", "Lokasi", "Jenis kejadian", "PIC", "Status", "Update"]]
+        for r in aktif[mulai:mulai + 7]:
+            rows.append([r[C["id"]], r[C["tingkat"]], cut(r[C["lokasi"]], 55), cut(r[C["jenis"]], 55), cut(r[C["pic"]], 25),
+                         r[C["status"]], r[C["upd_next"]]])
+        d.table(sid, f"{sid}_table", 0.5, 1.15, [0.7, 0.75, 2.35, 2.3, 1.1, 1.1, 0.7], rows, 10, tint_col=1)
+
+    # 5. Rincian kejadian Merah (maks. 3)
     for i, r in enumerate(merah_aktif[:3]):
         sid = f"s4m{i}"
         d.slide(sid)
-        ttl = f"{r[C['id']]}: {cut(r[C['jenis']], 65)}"
+        ttl = f"{r[C['id']]}: {cut(r[C['jenis']], 85)}"
         d.text(sid, f"{sid}_title", 0.5, 0.3, 9, 0.95, ttl, 24, True, INK)
-        meta = (f"{cut(r[C['lokasi']], 60)}  |  {r[C['hari']]}, {r[C['tgl']]} pukul {r[C['pukul']]} WIB  |  {r[C['status']]}  |  "
-                f"update berikutnya {r[C['upd_next']]} WIB" + ("  |  Data dummy" if is_dummy(r) else ""))
-        d.text(sid, f"{sid}_meta", 0.5, 1.2, 9, 0.45, meta, 12, False, WARNA["Merah"])
+        meta = (f"{cut(r[C['lokasi']], 42)}  |  {r[C['hari']]}, {r[C['tgl']]} pukul {r[C['pukul']]} WIB  |  {r[C['status']]}  |  "
+                f"update berikutnya {jadwal(r)}" + ("  |  Data dummy" if is_dummy(r) else ""))
+        d.text(sid, f"{sid}_meta", 0.5, 1.2, 9, 0.45, meta, 10.5, False, WARNA["Merah"])
         d.text(sid, f"{sid}_h1", 0.5, 1.65, 4.35, 0.35, "Kronologi dan dampak", 14, True, NAVY)
-        d.text(sid, f"{sid}_b1", 0.5, 2.0, 4.35, 1.85, cut(r[C["kronologi"]], 470), 12, False, INK)
+        d.text(sid, f"{sid}_b1", 0.5, 2.0, 4.35, 1.85, cut(r[C["kronologi"]], 420), 12, False, INK)
         d.text(sid, f"{sid}_h2", 5.15, 1.65, 4.35, 0.35, "Penanganan dan koordinasi", 14, True, NAVY)
         d.text(sid, f"{sid}_b2", 5.15, 2.0, 4.35, 1.85, cut(r[C["penanganan"]], 330) + "\nKoordinasi: " + cut(r[C["koordinasi"]], 140), 12, False, INK)
         keb = cut(r[C["kebutuhan"]], 330) or "-"
-        d.text(sid, f"{sid}_keb", 0.5, 4.05, 9, 1.2, "Kebutuhan dukungan/arahan: " + keb + f"\nPIC: {r[C['pic']]} ({r[C['hp']]}), {r[C['kedeputian']]}",
+        d.text(sid, f"{sid}_keb", 0.5, 4.05, 9, 1.2, "Kebutuhan dukungan/arahan: " + keb + f"\nPIC: {r[C['pic']]}{hp(r)}, {r[C['kedeputian']]}",
                12, False, INK, shape="RECTANGLE", fill="#F4CCCC", valign="MIDDLE")
         d.bold_range(f"{sid}_keb", 0, len("Kebutuhan dukungan/arahan:"))
 
@@ -394,15 +446,18 @@ def main():
     ap.add_argument("--tanggal", required=True, help="tanggal laporan, yyyy-mm-dd (laporan pukul 19.00)")
     ap.add_argument("--slide-awal", default="", help="objectId slide bawaan presentasi baru, untuk dihapus")
     ap.add_argument("--contoh", action="store_true")
+    ap.add_argument("--disusun", default="", help="yyyy-mm-dd, isi jika laporan dibuat menyusul setelah harinya lewat")
     a = ap.parse_args()
     akhir = datetime.strptime(a.tanggal, "%Y-%m-%d").replace(hour=19)
     log = load_rows(a.log, 28)
     upd = load_rows(a.update, 10)
+    log = per_waktu(log, upd, akhir)
+    disusun = datetime.strptime(a.disusun, "%Y-%m-%d") if a.disusun else None
     k, baru, upd_p, aktif, merah_aktif, dep = hitung(log, upd, akhir)
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "laporan.html"), "w", encoding="utf-8").write(
-        buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, a.contoh))
-    json.dump(buat_slides(k, aktif, merah_aktif, a.contoh, a.slide_awal),
+        buat_html(k, baru, upd_p, aktif, merah_aktif, dep, log, a.contoh, disusun))
+    json.dump(buat_slides(k, baru, aktif, merah_aktif, a.contoh, a.slide_awal, disusun),
               open(os.path.join(a.out, "slides.json"), "w", encoding="utf-8"), ensure_ascii=False)
     judul = f"{'CONTOH ' if a.contoh else ''}Laporan Harian Fast Response Nataru - {akhir:%Y-%m-%d} 19.00 WIB"
     ring = {"judul_doc": judul, "judul_slides": judul.replace("Laporan Harian", "Paparan Harian"),
