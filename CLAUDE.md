@@ -77,6 +77,17 @@ ID berurutan: `FR-001`, `FR-002`, dst. (format sudah disetujui pengguna). Tulis 
 1. Tambah baris baru: A = ID kejadian yang sama, B = waktu update (`yyyy-mm-dd hh:mm`), C = tingkat, D = status, E = perkembangan/langkah penanganan, F = kebutuhan dukungan, G = update berikutnya (`hh:mm`), H = pelapor (nama/unit), J = catatan. Jangan menulis kolom I (rumus).
 2. Di `Log Kejadian` baris kejadian itu, perbarui P (status), R (update berikutnya), dan C jika tingkatnya berubah. Perbarui W jika laporan menyebut sudah dieskalasi.
 
+## Laporan harian CDA (Crisis Detection Analysis, mores.id)
+
+Pengguna kadang menempel "Laporan Harian CDA" berisi daftar isu berita (tautan, kategori krisis, jumlah berita/media sosial). Keputusan pengguna (29-12-2026): agen menganalisis dan mengelompokkan sendiri; PIC dan data yang perlu konfirmasi cukup ditulis sebagai catatan.
+
+- Catat ke sheet Posko. Cocokkan dulu dengan `Log Kejadian`: isu yang sama menjadi baris `Update Kejadian`, isu lain menjadi kejadian baru.
+- Kolom B = tanggal laporan masuk menurut pengguna. Jika jamnya tidak disebut, isi `12:00` sebagai penanda dan catat di Z.
+- Kolom D = tanggal kejadian sebenarnya (telusuri lewat pencarian; sering lebih awal dari tanggal CDA). Jika tidak ditemukan, pakai tanggal berita atau tanggal CDA dan catat di Z.
+- T = `Laporan CDA (mores.id), sumber media`; V = `Informasi awal/perlu verifikasi`; W = `Belum` untuk Merah dan Kuning, `Tidak perlu` untuk Hijau.
+- Z diawali `PERLU KONFIRMASI:` (daftar data yang kurang, termasuk PIC), lalu kategori CDA, jumlah berita/media sosial, dasar penilaian, dan tautan sumber.
+- Semua isu dalam laporan CDA dicatat ke dashboard apa adanya, termasuk yang bukan kejadian atau bukan di destinasi wisata. Jangan memberi tanda `PERLU DIKURASI` dan jangan mengusulkan penghapusan (keputusan pengguna 02-01-2027, menggantikan aturan 29-12-2026).
+
 ## Prinsip
 
 - Untuk kejadian Merah, catat segera walau data belum lengkap (sesuai SOP), tandai sebagai informasi awal.
